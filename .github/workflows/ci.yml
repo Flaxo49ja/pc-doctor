@@ -18,7 +18,10 @@ jobs:
       - name: bash syntax
         run: bash -n pc-doctor.sh && bash -n live/build.sh
       - name: PowerShell syntax (seller-check)
-        uses: microsoft/action-psscriptanalyzer@v1.1
-        with:
-          path: ./seller-check.ps1
-          exclude-rules: PSUseShouldProcessForStateChangingFunctions, PSAvoidUsingWriteHost
+        run: |
+          pwsh -NoProfile -Command '
+            $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile("$PWD/seller-check.ps1", [ref]$null, [ref]$errs) | Out-Null
+            if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Error $_.Message }; exit 1 }
+            Write-Host "seller-check.ps1: parser clean"
+          '

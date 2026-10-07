@@ -1,5 +1,8 @@
 # 🩺 PC-DOCTOR v3.0 — used-PC buyer's inspection suite
 
+[![CI](https://github.com/Flaxo49ja/pc-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/Flaxo49ja/pc-doctor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 Prove the real specs and health of a used computer **in ~10 minutes, at the seller's place, offline**.
 
 ## Why this exists
