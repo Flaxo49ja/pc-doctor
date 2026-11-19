@@ -326,13 +326,28 @@ listing_load() {
 }
 
 # ---- comparison helpers ----
-cmp_num() { # cmp_num <claim> <detected> <tolerance> -> echo WORSE|BETTER|MATCH
+# Tokens must match claim_row's case labels exactly: a state claim_row does not
+# recognise falls through to "unclaimed", which silently turns a proven lie into
+# a SKIP. That is how the RAM and storage checks used to fail open.
+cmp_num() { # cmp_num <claim> <detected> <tolerance> -> echo MISMATCH-WORSE|MISMATCH-BETTER|MATCH|UNCLAIMED
   local c="$1" d="$2" tol="${3:-0}"
   [ -z "$c" ] && { echo UNCLAIMED; return; }
   [ -z "$d" ] || [ "$d" = "?" ] && { echo UNCLAIMED; return; }
-  if [ "$d" -lt $(( c - tol )) ]; then echo WORSE
-  elif [ "$d" -gt $(( c + tol )) ]; then echo BETTER
-  else echo MATCH; fi
+  # Claims are typed by a human ("16", "16GB", "15.6 inch") and detected values
+  # are integers, so this compares as floats over the first number found.
+  # Bash arithmetic is integer-only and dies silently on a decimal, which is how
+  # a screen claim of 15.6 used to become "unclaimed" instead of a mismatch.
+  awk -v c="$c" -v d="$d" -v tol="$tol" 'BEGIN {
+    # RSTART/RLENGTH belong to the last match, so each value is sliced right
+    # after its own match rather than after both.
+    if (!match(c, /[0-9]+(\.[0-9]+)?/)) { print "UNCLAIMED"; exit }
+    claim = substr(c, RSTART, RLENGTH) + 0
+    if (!match(d, /[0-9]+(\.[0-9]+)?/)) { print "UNCLAIMED"; exit }
+    real = substr(d, RSTART, RLENGTH) + 0
+    if (real < claim - tol) print "MISMATCH-WORSE"
+    else if (real > claim + tol) print "MISMATCH-BETTER"
+    else print "MATCH"
+  }'
 }
 claim_row() { # claim_row <id> <label> <state> <detail> <hint>
   local id="$1" label="$2" st="$3" det="$4" hint="${5:-}"
@@ -409,8 +424,8 @@ claims_table() { # called at verdict time; verdict/hints ultimately come from DE
   # storage type
   if [ -n "${CLAIMS[type]:-}" ] && [ "${DETECTED[type]:-}" != "" ]; then
     if [ "${CLAIMS[type]}" = "${DETECTED[type]}" ]; then st=MATCH
-    elif [ "${CLAIMS[type]}" = "ssd" ] && [ "${DETECTED[type]}" = "hdd" ]; then st=WORSE
-    else st=BETTER; fi
+    elif [ "${CLAIMS[type]}" = "ssd" ] && [ "${DETECTED[type]}" = "hdd" ]; then st=MISMATCH-WORSE
+    else st=MISMATCH-BETTER; fi
     claim_row stype "Storage type" "$st" "claimed ${CLAIMS[type]} vs real ${DETECTED[type]}"
   else claim_row stype "Storage type" UNCLAIMED "" ; fi
   # CPU generation

@@ -1,4 +1,4 @@
-# 🩺 PC-DOCTOR v3.0 — used-PC buyer's inspection suite
+# 🩺 PC-DOCTOR v3.1 — used-PC buyer's inspection suite
 
 [![CI](https://github.com/Flaxo49ja/pc-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/Flaxo49ja/pc-doctor/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -13,7 +13,7 @@ PC-DOCTOR is a bootable USB toolkit that turns any used-PC meetup into a forensi
 
 **Strictly read-only on the seller's disks.** Nothing is installed, nothing is written to their machine.
 
-## Features (v3.0)
+## Features (v3.1)
 
 - **Listing-vs-reality mode** — enter seller claims; get a PASS/FAIL table (RAM, storage type/size, CPU generation, screen, age vs power-on hours)
 - **Rule-based verdict** — BUY / NEGOTIATE / WALK AWAY + top reasons + per-check price-deduction hints. Deterministic, never an LLM.
@@ -25,7 +25,7 @@ PC-DOCTOR is a bootable USB toolkit that turns any used-PC meetup into a forensi
 - **Ports/IO** — per-port USB speed topology, 5 GHz WiFi scan, Bluetooth, ethernet link speed, mic loopback, webcam frame capture, HDMI/touchpad/card-reader manual protocol
 - **UX** — whiptail TUI, colour tags, English + **Portuguese (pt-MZ)** plain-language results, `--seller` mode, fully offline
 - **Optional LLM layer** (`--explain` / `--chat`) — sends a *serial-scrubbed* report JSON to an LLM at runtime (key typed per session, never stored); offline it falls back to built-in strings. The LLM can never override the rule-based verdict.
-- **Reports** — `pc-doctor-report-<serial>-<date>.txt` + `.json` + SHA256, written next to the script (i.e. on your own USB)
+- **Reports** — `pc-doctor-report-<serial>-<date>.txt` + `.jsonl` (one JSON object per check) + SHA256, written next to the script (i.e. on your own USB)
 
 ## Quick start
 
@@ -86,7 +86,7 @@ Run [`seller-check.ps1`](seller-check.ps1) on Windows (PowerShell, read-only, in
 
 ## Community
 
-See [reports/](reports/) for anonymized per-model submissions, and
+See
 [CHECKLIST.md](CHECKLIST.md) / [CHECKLIST.pt.md](CHECKLIST.pt.md) for the
 meeting protocol in English and Portuguese.
 

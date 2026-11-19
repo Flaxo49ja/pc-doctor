@@ -17,6 +17,8 @@ jobs:
           ignore_paths: live
       - name: bash syntax
         run: bash -n pc-doctor.sh && bash -n live/build.sh
+      - name: claims table regression
+        run: bash tests/claims-test.sh
       - name: PowerShell syntax (seller-check)
         run: |
           pwsh -NoProfile -Command '
